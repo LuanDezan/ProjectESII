@@ -3,7 +3,7 @@
 Rascunho já escrito do código dos próximos incrementos, para os codificadores reaproveitarem. Não faz parte da Entrega 1.
 
 Compila, mas **ainda não tem testes**. O código cobre:
-- T12: `acesso/ServicoAcesso` com o RF 5.1 completo (o Administrador cadastra, edita e inativa usuários; lojista vinculado a loja).
+- T12: concluída; o pacote `acesso` foi levado para `src/` (ver o PR do T12).
 - T13: `chamados/Chamado`, `ServicoChamados` e `MudancaStatus` com direcionamento, transições de status, histórico, atendimento pelo técnico e visibilidade por perfil (RNF 3.0).
 - T14: pacote `notificacao` (Observer: `ObservadorChamado`, `NotificacaoNoSistema`).
 - `app/Main` com o roteiro completo de demonstração.
