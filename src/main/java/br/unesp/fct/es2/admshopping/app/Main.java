@@ -21,7 +21,8 @@ public class Main {
         ServicoAcesso acesso = new ServicoAcesso(new RepositorioUsuariosMemoria());
         ServicoChamados chamados = new ServicoChamados(new RepositorioChamadosMemoria());
 
-        acesso.cadastrar("Loja Sabor & Cia", "lojista@sabor.com", "loja123", Perfil.LOJISTA, "L-102");
+        Usuario admin = acesso.criarAdministradorInicial("Administração", "admin@shopping.com", "admin123");
+        acesso.cadastrarUsuario(admin, "Loja Sabor & Cia", "lojista@sabor.com", "loja123", Perfil.LOJISTA, "L-102");
 
         Usuario lojista = acesso.autenticar("lojista@sabor.com", "loja123");
         System.out.println("Login (RF 5.0): " + lojista);
