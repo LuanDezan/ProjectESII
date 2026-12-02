@@ -30,10 +30,10 @@ class ServicoChamadosTest {
     @BeforeEach
     void preparar() {
         ServicoAcesso acesso = new ServicoAcesso(new RepositorioUsuariosMemoria());
-        lojista = acesso.cadastrar("Lojista", "lojista@loja.com", "123", Perfil.LOJISTA, "L-102");
-        outroLojista = acesso.cadastrar("Outro", "outro@loja.com", "123", Perfil.LOJISTA, "L-200");
-        admin = acesso.cadastrar("Admin", "admin@shopping.com", "123", Perfil.ADMINISTRADOR, null);
-        tecnico = acesso.cadastrar("Técnico", "tec@shopping.com", "123", Perfil.MANUTENCAO, null);
+        admin = acesso.criarAdministradorInicial("Admin", "admin@shopping.com", "123");
+        lojista = acesso.cadastrarUsuario(admin, "Lojista", "lojista@loja.com", "123", Perfil.LOJISTA, "L-102");
+        outroLojista = acesso.cadastrarUsuario(admin, "Outro", "outro@loja.com", "123", Perfil.LOJISTA, "L-200");
+        tecnico = acesso.cadastrarUsuario(admin, "Técnico", "tec@shopping.com", "123", Perfil.MANUTENCAO, null);
         servico = new ServicoChamados(new RepositorioChamadosMemoria());
     }
 
