@@ -4,12 +4,14 @@ import br.unesp.fct.es2.admshopping.acesso.Perfil;
 import br.unesp.fct.es2.admshopping.acesso.Usuario;
 import br.unesp.fct.es2.admshopping.comum.AcessoNegadoException;
 import br.unesp.fct.es2.admshopping.comum.RegraNegocioException;
+import br.unesp.fct.es2.admshopping.notificacao.ObservadorChamado;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Regras de abertura, direcionamento e atendimento de chamados
  * (RF 3.0, RF 3.1, RF 3.2) e controle de acesso por perfil (RNF 3.0).
+ * É o "sujeito" do padrão Observer: avisa os observadores (RF 6.0).
  */
 public class ServicoChamados {
 
@@ -17,9 +19,18 @@ public class ServicoChamados {
     public static final long TAMANHO_MAXIMO_FOTO = 5L * 1024 * 1024;
 
     private final RepositorioChamados repositorio;
+    private final List<ObservadorChamado> observadores = new ArrayList<>();
 
     public ServicoChamados(RepositorioChamados repositorio) {
         this.repositorio = repositorio;
+    }
+
+    public void adicionarObservador(ObservadorChamado observador) {
+        observadores.add(observador);
+    }
+
+    public void removerObservador(ObservadorChamado observador) {
+        observadores.remove(observador);
     }
 
     /** RF 3.0: lojista ou administrador abre um chamado. */
@@ -54,30 +65,33 @@ public class ServicoChamados {
         Chamado chamado = buscarExistente(idChamado);
         chamado.direcionarPara(tecnico);
         repositorio.salvar(chamado);
+        for (ObservadorChamado observador : observadores) {
+            observador.aoDirecionar(chamado);
+        }
     }
 
     /** RF 3.2: o técnico responsável (ou o admin) inicia o atendimento. */
     public void iniciarAtendimento(Usuario usuario, Long idChamado) {
         Chamado chamado = buscarExistente(idChamado);
         exigirTecnicoResponsavelOuAdmin(usuario, chamado);
-        chamado.mudarStatus(StatusChamado.EM_ANDAMENTO, usuario);
-        repositorio.salvar(chamado);
+        MudancaStatus mudanca = chamado.mudarStatus(StatusChamado.EM_ANDAMENTO, usuario);
+        salvarENotificar(chamado, mudanca);
     }
 
     /** RF 3.2: o técnico responsável (ou o admin) finaliza a ordem de serviço. */
     public void finalizar(Usuario usuario, Long idChamado, String servicoRealizado) {
         Chamado chamado = buscarExistente(idChamado);
         exigirTecnicoResponsavelOuAdmin(usuario, chamado);
-        chamado.concluir(servicoRealizado, usuario);
-        repositorio.salvar(chamado);
+        MudancaStatus mudanca = chamado.concluir(servicoRealizado, usuario);
+        salvarENotificar(chamado, mudanca);
     }
 
     /** RF 3.1: só o Administrador cancela um chamado. */
     public void cancelar(Usuario administrador, Long idChamado) {
         exigirAdministrador(administrador);
         Chamado chamado = buscarExistente(idChamado);
-        chamado.mudarStatus(StatusChamado.CANCELADO, administrador);
-        repositorio.salvar(chamado);
+        MudancaStatus mudanca = chamado.mudarStatus(StatusChamado.CANCELADO, administrador);
+        salvarENotificar(chamado, mudanca);
     }
 
     /** RNF 3.0: cada perfil vê apenas os chamados que lhe cabem. */
@@ -121,6 +135,13 @@ public class ServicoChamados {
             if (foto.tamanhoBytes() > TAMANHO_MAXIMO_FOTO) {
                 throw new RegraNegocioException("A foto " + foto.nomeArquivo() + " passa de 5 MB");
             }
+        }
+    }
+
+    private void salvarENotificar(Chamado chamado, MudancaStatus mudanca) {
+        repositorio.salvar(chamado);
+        for (ObservadorChamado observador : observadores) {
+            observador.aoMudarStatus(chamado, mudanca);
         }
     }
 
