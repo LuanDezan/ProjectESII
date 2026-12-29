@@ -34,6 +34,6 @@ public class Main {
                 + chamado.getDescricao() + " | urgência " + chamado.getUrgencia()
                 + " | status " + chamado.getStatus());
 
-        System.out.println("Chamados do lojista: " + chamados.listarDoSolicitante(lojista).size());
+        System.out.println("Chamados do lojista: " + chamados.listarChamados(lojista).size());
     }
 }

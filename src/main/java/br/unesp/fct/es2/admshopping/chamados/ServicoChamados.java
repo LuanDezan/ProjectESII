@@ -8,8 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Abertura de chamados (RF 3.0) e consulta dos chamados do próprio solicitante.
- * Direcionamento, mudança de status e atendimento entram no incremento T13.
+ * Regras de abertura, direcionamento e atendimento de chamados
+ * (RF 3.0, RF 3.1, RF 3.2) e controle de acesso por perfil (RNF 3.0).
  */
 public class ServicoChamados {
 
@@ -45,15 +45,72 @@ public class ServicoChamados {
         return repositorio.salvar(chamado);
     }
 
-    /** Lista os chamados abertos pelo próprio solicitante. */
-    public List<Chamado> listarDoSolicitante(Usuario solicitante) {
-        List<Chamado> resultado = new ArrayList<>();
+    /** RF 3.1: o Administrador direciona o chamado a um técnico ativo. */
+    public void direcionar(Usuario administrador, Long idChamado, Usuario tecnico) {
+        exigirAdministrador(administrador);
+        if (tecnico == null || tecnico.getPerfil() != Perfil.MANUTENCAO || !tecnico.isAtivo()) {
+            throw new RegraNegocioException("O chamado deve ser direcionado a um técnico de manutenção ativo");
+        }
+        Chamado chamado = buscarExistente(idChamado);
+        chamado.direcionarPara(tecnico);
+        repositorio.salvar(chamado);
+    }
+
+    /** RF 3.2: o técnico responsável (ou o admin) inicia o atendimento. */
+    public void iniciarAtendimento(Usuario usuario, Long idChamado) {
+        Chamado chamado = buscarExistente(idChamado);
+        exigirTecnicoResponsavelOuAdmin(usuario, chamado);
+        chamado.mudarStatus(StatusChamado.EM_ANDAMENTO, usuario);
+        repositorio.salvar(chamado);
+    }
+
+    /** RF 3.2: o técnico responsável (ou o admin) finaliza a ordem de serviço. */
+    public void finalizar(Usuario usuario, Long idChamado, String servicoRealizado) {
+        Chamado chamado = buscarExistente(idChamado);
+        exigirTecnicoResponsavelOuAdmin(usuario, chamado);
+        chamado.concluir(servicoRealizado, usuario);
+        repositorio.salvar(chamado);
+    }
+
+    /** RF 3.1: só o Administrador cancela um chamado. */
+    public void cancelar(Usuario administrador, Long idChamado) {
+        exigirAdministrador(administrador);
+        Chamado chamado = buscarExistente(idChamado);
+        chamado.mudarStatus(StatusChamado.CANCELADO, administrador);
+        repositorio.salvar(chamado);
+    }
+
+    /** RNF 3.0: cada perfil vê apenas os chamados que lhe cabem. */
+    public List<Chamado> listarChamados(Usuario usuario) {
+        List<Chamado> visiveis = new ArrayList<>();
         for (Chamado chamado : repositorio.listarTodos()) {
-            if (chamado.ehDoSolicitante(solicitante)) {
-                resultado.add(chamado);
+            if (podeVer(usuario, chamado)) {
+                visiveis.add(chamado);
             }
         }
-        return resultado;
+        return visiveis;
+    }
+
+    /** RF 3.1: consulta o detalhe e o status de um chamado, respeitando o perfil. */
+    public Chamado consultar(Usuario usuario, Long idChamado) {
+        Chamado chamado = buscarExistente(idChamado);
+        if (!podeVer(usuario, chamado)) {
+            throw new AcessoNegadoException("Você não tem acesso a este chamado");
+        }
+        return chamado;
+    }
+
+    private boolean podeVer(Usuario usuario, Chamado chamado) {
+        switch (usuario.getPerfil()) {
+            case ADMINISTRADOR:
+                return true;
+            case LOJISTA:
+                return chamado.ehDoSolicitante(usuario);
+            case MANUTENCAO:
+                return chamado.ehDoTecnico(usuario);
+            default:
+                return false;
+        }
     }
 
     private void validarFotos(List<Foto> fotos) {
@@ -64,6 +121,27 @@ public class ServicoChamados {
             if (foto.tamanhoBytes() > TAMANHO_MAXIMO_FOTO) {
                 throw new RegraNegocioException("A foto " + foto.nomeArquivo() + " passa de 5 MB");
             }
+        }
+    }
+
+    private Chamado buscarExistente(Long idChamado) {
+        Chamado chamado = repositorio.buscarPorId(idChamado);
+        if (chamado == null) {
+            throw new RegraNegocioException("Chamado não encontrado: " + idChamado);
+        }
+        return chamado;
+    }
+
+    private void exigirAdministrador(Usuario usuario) {
+        if (!usuario.ehAdministrador() || !usuario.isAtivo()) {
+            throw new AcessoNegadoException("Apenas um Administrador ativo pode fazer esta operação");
+        }
+    }
+
+    private void exigirTecnicoResponsavelOuAdmin(Usuario usuario, Chamado chamado) {
+        boolean podeAtualizar = usuario.ehAdministrador() || chamado.ehDoTecnico(usuario);
+        if (!podeAtualizar || !usuario.isAtivo()) {
+            throw new AcessoNegadoException("Apenas o técnico responsável pode atualizar este chamado");
         }
     }
 }

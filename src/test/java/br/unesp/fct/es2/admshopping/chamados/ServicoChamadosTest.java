@@ -115,12 +115,12 @@ class ServicoChamadosTest {
     }
 
     @Test
-    @DisplayName("RF 3.0 - o lojista lista só os chamados que ele abriu")
+    @DisplayName("RF 3.0 / RNF 3.0 - o lojista lista só os chamados que ele abriu")
     void listaSoDoSolicitante() {
         abrir(lojista, List.of());
         abrir(lojista, List.of());
         abrir(outroLojista, List.of());
-        assertEquals(2, servico.listarDoSolicitante(lojista).size());
-        assertEquals(1, servico.listarDoSolicitante(outroLojista).size());
+        assertEquals(2, servico.listarChamados(lojista).size());
+        assertEquals(1, servico.listarChamados(outroLojista).size());
     }
 }
