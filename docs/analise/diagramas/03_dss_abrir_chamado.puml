@@ -1,0 +1,15 @@
+@startuml
+title DSS — UC03 Abrir chamado (RF 3.0)
+actor Lojista
+participant ":Sistema" as S
+Lojista -> S : autenticar(email, senha)
+S --> Lojista : usuário autenticado
+Lojista -> S : abrirChamado(descricao, local, detalheLocal, urgencia, fotos)
+alt dados válidos (até 5 fotos de até 5 MB)
+  S --> Lojista : chamado nº, status PENDENTE
+else dado obrigatório ausente ou foto inválida
+  S --> Lojista : mensagem de erro
+end
+Lojista -> S : listarChamados()
+S --> Lojista : chamados do próprio lojista (RNF 3.0)
+@enduml

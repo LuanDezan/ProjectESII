@@ -1,0 +1,21 @@
+@startuml
+title Diagrama de sequência (projeto) — finalizar a ordem de serviço com Observer
+actor "Técnico" as Tec
+participant ":ServicoChamados" as SC
+participant ":RepositorioChamados" as RC
+participant "c:Chamado" as C
+participant ":NotificacaoNoSistema\n<<ObservadorChamado>>" as N
+Tec -> SC : finalizar(tecnico, id, servicoRealizado)
+SC -> RC : buscarPorId(id)
+RC --> SC : c
+SC -> C : ehDoTecnico(tecnico)
+C --> SC : true
+SC -> C : concluir(servicoRealizado, tecnico)
+C -> C : mudarStatus(CONCLUIDO, tecnico)
+C --> SC : m:MudancaStatus
+SC -> RC : salvar(c)
+loop para cada observador
+  SC -> N : aoMudarStatus(c, m)
+  N -> N : enviar(solicitante, mensagem)
+end
+@enduml

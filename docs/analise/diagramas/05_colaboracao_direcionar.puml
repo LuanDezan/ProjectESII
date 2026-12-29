@@ -1,0 +1,14 @@
+@startuml
+!pragma layout smetana
+title Diagrama de colaboração — direcionar(idChamado, tecnico)
+object ":Main (interface)" as UI
+object ":ServicoChamados" as SC
+object ":RepositorioChamadosMemoria" as RC
+object "c:Chamado" as C
+object ":NotificacaoNoSistema" as N
+UI --> SC : 1: direcionar(admin, id, tecnico)
+SC --> RC : 1.1: c := buscarPorId(id)
+SC --> C : 1.2: direcionarPara(tecnico)
+SC --> RC : 1.3: salvar(c)
+SC --> N : 1.4: aoDirecionar(c)
+@enduml

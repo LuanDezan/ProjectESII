@@ -1,0 +1,16 @@
+@startuml
+title DSS — UC04 Direcionar e UC05 Atender chamado (RF 3.1, RF 3.2, RF 6.0)
+actor Administrador
+participant ":Sistema" as S
+actor "Técnico" as Tec
+actor Lojista
+Administrador -> S : direcionar(idChamado, tecnico)
+S --> Administrador : chamado direcionado
+S -->> Tec : notificação "chamado direcionado a você"
+Tec -> S : iniciarAtendimento(idChamado)
+S -->> Lojista : notificação "PENDENTE -> EM_ANDAMENTO"
+Tec -> S : finalizar(idChamado, servicoRealizado)
+S -->> Lojista : notificação "EM_ANDAMENTO -> CONCLUIDO"
+Lojista -> S : consultar(idChamado)
+S --> Lojista : status CONCLUIDO, histórico e serviço realizado
+@enduml

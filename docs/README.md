@@ -19,6 +19,13 @@ Engenharia de Software II — Prof. Dr. Rogério Eduardo Garcia
 2. `2_Relatorio_de_Defeitos.docx` — 33 defeitos encontrados pelo SQA (classes O/FI/I/A/IE).
 3. `3_Documento_de_Requisitos_v1.1_Corrigido.docx` — versão corrigida, com rastreabilidade defeito → correção.
 
+## analise/
+- `Documento_de_Analise_e_Projeto_Incremento1.docx` — versão 2.0 (revisada contra o DR v1.1): casos de uso de alto
+  nível e expandidos, diagrama de casos de uso, modelo conceitual, diagramas de sequência do sistema, de colaboração,
+  de sequência de projeto e de classes, arquitetura e rastreabilidade RF → caso de uso → classes → testes.
+- `diagramas/` — fontes PlantUML (`.puml`) e imagens (`.png`) dos 8 diagramas.
+- `v1.0_T07_T08/` — versão 1.0 dos casos de uso e do modelo conceitual (Ana e Caio, 02/12/2026).
+
 O código-fonte (Maven, Java 21) fica na raiz do repositório. Veja o `README.md` principal.
 
 ## Como trabalhamos no repositório

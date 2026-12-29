@@ -1,0 +1,31 @@
+@startuml
+!pragma layout smetana
+title ADM Shopping — Arquitetura em camadas (Incremento 1)
+skinparam packageStyle rectangle
+package "Apresentação (View/Controller)" as P {
+  [app.Main\n(demonstração no console;\ninterface web no próximo incremento)] as Main
+}
+package "Serviços (regras de negócio)" as S {
+  [ServicoAcesso] as SA
+  [ServicoChamados\n(sujeito do Observer)] as SC
+}
+package "Domínio (Model)" as D {
+  [Usuario, Perfil] as DU
+  [Chamado, MudancaStatus, Foto] as DC
+}
+package "Notificação (Observer)" as N {
+  [ObservadorChamado] as OBS
+  [NotificacaoNoSistema] as NS
+}
+package "Persistência" as R {
+  [RepositorioUsuarios\nRepositorioChamados\n(em memória; JPA/Hibernate no próximo incremento)] as REP
+}
+Main --> SA
+Main --> SC
+SA --> DU
+SC --> DC
+SA --> REP
+SC --> REP
+SC --> OBS : notifica
+NS ..|> OBS
+@enduml

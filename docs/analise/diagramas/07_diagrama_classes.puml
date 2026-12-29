@@ -1,0 +1,125 @@
+@startuml
+!pragma layout smetana
+title ADM Shopping — Diagrama de classes de projeto (Incremento 1)
+skinparam classAttributeIconSize 0
+package acesso {
+  enum Perfil {
+    ADMINISTRADOR
+    LOJISTA
+    MANUTENCAO
+  }
+  class Usuario {
+    - id : Long
+    - nome : String
+    - email : String
+    - hashSenha : String
+    - ativo : boolean
+    - identificacaoLoja : String
+    + ehAdministrador() : boolean
+    + isAtivo() : boolean
+    + inativar() : void
+  }
+  class ServicoAcesso {
+    + criarAdministradorInicial(nome, email, senha) : Usuario
+    + autenticar(email, senha) : Usuario
+    + cadastrarUsuario(admin, nome, email, senha, perfil, loja) : Usuario
+    + editarUsuario(admin, id, nome, email, loja) : Usuario
+    + inativarUsuario(admin, id) : void
+  }
+  interface RepositorioUsuarios {
+    + salvar(u) : Usuario
+    + buscarPorId(id) : Usuario
+    + buscarPorEmail(email) : Usuario
+    + listarTodos() : List<Usuario>
+  }
+  class RepositorioUsuariosMemoria
+  class GeradorHashSenha {
+    + {static} gerarHash(senha) : String
+    + {static} verificar(senha, hash) : boolean
+  }
+}
+package chamados {
+  enum StatusChamado {
+    PENDENTE
+    EM_ANDAMENTO
+    CONCLUIDO
+    CANCELADO
+    + ehFinal() : boolean
+  }
+  enum Urgencia {
+    BAIXA
+    MEDIA
+    ALTA
+  }
+  enum Local {
+    AREA_COMUM
+    LOJA
+    OUTRO
+  }
+  class Chamado {
+    - id : Long
+    - descricao : String
+    - detalheLocal : String
+    - dataAbertura : LocalDateTime
+    - servicoRealizado : String
+    + direcionarPara(tecnico) : void
+    + mudarStatus(novo, usuario) : MudancaStatus
+    + concluir(servico, usuario) : MudancaStatus
+    + podeMudarPara(novo) : boolean
+  }
+  class Foto <<record>> {
+    nomeArquivo : String
+    tamanhoBytes : long
+  }
+  class MudancaStatus <<record>> {
+    dataHora : LocalDateTime
+    anterior : StatusChamado
+    novo : StatusChamado
+  }
+  class ServicoChamados {
+    + abrirChamado(solicitante, descricao, local, detalhe, urgencia, fotos) : Chamado
+    + direcionar(admin, id, tecnico) : void
+    + iniciarAtendimento(usuario, id) : void
+    + finalizar(usuario, id, servico) : void
+    + cancelar(admin, id) : void
+    + listarChamados(usuario) : List<Chamado>
+    + consultar(usuario, id) : Chamado
+    + adicionarObservador(o) : void
+  }
+  interface RepositorioChamados {
+    + salvar(c) : Chamado
+    + buscarPorId(id) : Chamado
+    + listarTodos() : List<Chamado>
+  }
+  class RepositorioChamadosMemoria
+}
+package notificacao {
+  interface ObservadorChamado {
+    + aoDirecionar(c) : void
+    + aoMudarStatus(c, m) : void
+  }
+  class NotificacaoNoSistema {
+    + listarDe(usuario) : List<Notificacao>
+  }
+  class Notificacao <<record>> {
+    idDestinatario : Long
+    mensagem : String
+  }
+}
+Usuario --> Perfil
+ServicoAcesso --> RepositorioUsuarios
+RepositorioUsuariosMemoria ..|> RepositorioUsuarios
+ServicoAcesso ..> GeradorHashSenha
+Chamado --> "1" Usuario : solicitante
+Chamado --> "0..1" Usuario : tecnico
+Chamado --> StatusChamado
+Chamado --> Urgencia
+Chamado --> Local
+Chamado *--> "0..5" Foto
+Chamado *--> "*" MudancaStatus : historico
+ServicoChamados --> RepositorioChamados
+RepositorioChamadosMemoria ..|> RepositorioChamados
+ServicoChamados o--> "*" ObservadorChamado : observadores
+NotificacaoNoSistema ..|> ObservadorChamado
+NotificacaoNoSistema *--> "*" Notificacao
+@enduml

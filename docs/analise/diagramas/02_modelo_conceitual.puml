@@ -1,0 +1,52 @@
+@startuml
+!pragma layout smetana
+title ADM Shopping — Modelo conceitual (Incremento 1)
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+class Usuario {
+  nome
+  email
+  senha (hash)
+  ativo
+  identificacaoLoja
+}
+class Perfil {
+  ADMINISTRADOR
+  LOJISTA
+  MANUTENCAO
+}
+class Chamado {
+  descricao
+  local
+  detalheLocal
+  urgencia
+  status
+  dataAbertura
+  servicoRealizado
+}
+class Foto {
+  nomeArquivo
+  tamanho
+}
+class MudancaStatus {
+  dataHora
+  statusAnterior
+  statusNovo
+}
+class Notificacao {
+  mensagem
+  dataHora
+}
+Usuario "*" -- "1" Perfil : possui >
+Usuario "1" -- "*" Chamado : solicita >
+Usuario "0..1" -- "*" Chamado : atende >
+Chamado "1" *-- "0..5" Foto : contém >
+Chamado "1" *-- "*" MudancaStatus : registra >
+Usuario "1" -- "*" MudancaStatus : realiza >
+Usuario "1" -- "*" Notificacao : recebe >
+note right of Chamado
+  status: Pendente, Em andamento,
+  Concluído ou Cancelado (RF 3.1)
+end note
+@enduml
