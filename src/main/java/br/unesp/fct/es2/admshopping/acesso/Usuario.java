@@ -1,17 +1,17 @@
 package br.unesp.fct.es2.admshopping.acesso;
 
 /**
- * Usuário do sistema com um dos três perfis (RF 5.0).
+ * Usuário do sistema com um dos três perfis (RF 5.0, RF 5.1).
  * A senha nunca é guardada em texto, só o hash com salt (RNF 3.1).
  */
 public class Usuario {
 
     private Long id;
-    private final String nome;
-    private final String email;
-    private final String hashSenha;
-    private final Perfil perfil;
-    private final String identificacaoLoja;
+    private String nome;
+    private String email;
+    private String hashSenha;
+    private Perfil perfil;
+    private String identificacaoLoja;
     private boolean ativo = true;
 
     public Usuario(String nome, String email, String hashSenha, Perfil perfil, String identificacaoLoja) {
@@ -20,6 +20,10 @@ public class Usuario {
         this.hashSenha = hashSenha;
         this.perfil = perfil;
         this.identificacaoLoja = identificacaoLoja;
+    }
+
+    public boolean ehAdministrador() {
+        return perfil == Perfil.ADMINISTRADOR;
     }
 
     public Long getId() {
@@ -34,8 +38,16 @@ public class Usuario {
         return nome;
     }
 
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+
     public String getEmail() {
         return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getHashSenha() {
@@ -48,6 +60,10 @@ public class Usuario {
 
     public String getIdentificacaoLoja() {
         return identificacaoLoja;
+    }
+
+    public void setIdentificacaoLoja(String identificacaoLoja) {
+        this.identificacaoLoja = identificacaoLoja;
     }
 
     public boolean isAtivo() {
