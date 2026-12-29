@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import br.unesp.fct.es2.admshopping.comum.AcessoNegadoException;
 import br.unesp.fct.es2.admshopping.comum.RegraNegocioException;
@@ -156,5 +157,23 @@ class ServicoAcessoTest {
     void naoAdministradorNaoInativa() {
         assertThrows(AcessoNegadoException.class, () -> servico.inativarUsuario(lojista, tecnico.getId()));
         assertThrows(AcessoNegadoException.class, () -> servico.inativarUsuario(tecnico, lojista.getId()));
+    }
+
+    @Test
+    @DisplayName("RF 5.1 - o Administrador não pode inativar a si mesmo")
+    void administradorNaoSeInativa() {
+        assertThrows(RegraNegocioException.class, () -> servico.inativarUsuario(admin, admin.getId()));
+        assertTrue(servico.buscar(admin.getId()).isAtivo());
+    }
+
+    @Test
+    @DisplayName("RF 5.1 / RNF 3.0 - Administrador inativo não gerencia usuários")
+    void administradorInativoNaoGerencia() {
+        Usuario outroAdmin = servico.cadastrarUsuario(admin, "Admin 2", "admin2@shopping.com", "adm456",
+                Perfil.ADMINISTRADOR, null);
+        servico.inativarUsuario(admin, outroAdmin.getId());
+        assertThrows(AcessoNegadoException.class, () -> servico.cadastrarUsuario(outroAdmin, "Novo", "novo@loja.com",
+                "novo123", Perfil.LOJISTA, "L-300"));
+        assertThrows(AcessoNegadoException.class, () -> servico.inativarUsuario(outroAdmin, tecnico.getId()));
     }
 }

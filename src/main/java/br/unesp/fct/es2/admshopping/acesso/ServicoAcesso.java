@@ -64,6 +64,9 @@ public class ServicoAcesso {
     public void inativarUsuario(Usuario administrador, Long id) {
         exigirAdministrador(administrador);
         Usuario usuario = buscar(id);
+        if (usuario.getId().equals(administrador.getId())) {
+            throw new RegraNegocioException("O Administrador não pode inativar a si mesmo");
+        }
         usuario.inativar();
         repositorio.salvar(usuario);
     }
@@ -92,8 +95,8 @@ public class ServicoAcesso {
     }
 
     private void exigirAdministrador(Usuario usuario) {
-        if (usuario == null || !usuario.ehAdministrador()) {
-            throw new AcessoNegadoException("Apenas o Administrador pode gerenciar usuários");
+        if (usuario == null || !usuario.ehAdministrador() || !usuario.isAtivo()) {
+            throw new AcessoNegadoException("Apenas um Administrador ativo pode gerenciar usuários");
         }
     }
 
