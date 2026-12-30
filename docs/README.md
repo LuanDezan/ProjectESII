@@ -26,6 +26,10 @@ Engenharia de Software II — Prof. Dr. Rogério Eduardo Garcia
 - `diagramas/` — fontes PlantUML (`.puml`) e imagens (`.png`) dos 8 diagramas.
 - `v1.0_T07_T08/` — versão 1.0 dos casos de uso e do modelo conceitual (Ana e Caio, 02/12/2026).
 
+## qualidade/
+- `Documento_de_Qualidade_SQA_Incremento1.docx` — plano de testes (T10) com os 52 casos de teste, relatório de
+  execução (T16), inspeção de código e de artefatos com 9 defeitos (T17) e aceitação por requisito (T18).
+
 O código-fonte (Maven, Java 21) fica na raiz do repositório. Veja o `README.md` principal.
 
 ## Como trabalhamos no repositório
